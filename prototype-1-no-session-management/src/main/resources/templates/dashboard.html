@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Session Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-logout:hover {
+            background-color: #c82333;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .warning-box h3 {
+            color: #856404;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .warning-box p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 User Dashboard</h1>
+            <div class="user-info">
+                <span class="user-badge" th:text="${displayName}">User Name</span>
+                <form th:action="@{/logout}" method="post" style="margin: 0;">
+                    <button type="submit" class="btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>👤 User Information</h2>
+                <div class="info-row">
+                    <span class="info-label">Username:</span>
+                    <span class="info-value" th:text="${username}">username</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Display Name:</span>
+                    <span class="info-value" th:text="${displayName}">Display Name</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value" th:text="${email}">email@example.com</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔒 Session Information</h2>
+                <div class="info-row">
+                    <span class="info-label">Session ID:</span>
+                    <span class="info-value" th:text="${sessionId}">session-id</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Created:</span>
+                    <span class="info-value" th:text="${sessionCreationTime}">creation-time</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Last Access:</span>
+                    <span class="info-value" th:text="${sessionLastAccessTime}">last-access</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Max Inactive (sec):</span>
+                    <span class="info-value" th:text="${sessionMaxInactiveInterval}">timeout</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🖥️ Server Information</h2>
+                <div class="info-row">
+                    <span class="info-label">Hostname:</span>
+                    <span class="info-value" th:text="${serverHostname}">hostname</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">IP Address:</span>
+                    <span class="info-value" th:text="${serverIpAddress}">ip-address</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Current Time:</span>
+                    <span class="info-value" th:text="${currentTime}">current-time</span>
+                </div>
+                <button class="refresh-btn" onclick="location.reload()">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ Session Management Notice</h3>
+            <p>
+                This application uses <strong>in-memory session management</strong>. Sessions are stored only in the 
+                memory of the current server instance. When scaling to multiple instances, each instance maintains 
+                its own session store. This means:
+            </p>
+            <ul style="margin-top: 10px; margin-left: 20px; color: #856404;">
+                <li>Sessions are not shared between instances</li>
+                <li>Users may be logged out when requests are routed to different instances</li>
+                <li>Session data is lost when the server restarts</li>
+                <li>Horizontal scaling without sticky sessions will cause authentication issues</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
